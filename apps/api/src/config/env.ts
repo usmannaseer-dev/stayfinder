@@ -5,10 +5,12 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config({ path: '../../.env' });
-dotenv.config();
-
 const isTest = process.env.NODE_ENV === 'test';
+
+if (!isTest) {
+  dotenv.config({ path: '../../.env' });
+  dotenv.config();
+}
 
 const envSchema = z
   .object({

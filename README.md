@@ -2,7 +2,9 @@
 
 A full-stack property and stay discovery marketplace for Pakistan (priced in `PKR`) built with **Next.js 16, React 19, TypeScript, Tailwind CSS v4, Express 5, MongoDB Atlas, MapLibre GL JS + OpenFreeMap, and LangGraph.js AI Agents + RAG** — designed from the ground up to run on **\$0 free-tier infrastructure**.
 
-> **License:** MIT ([LICENSE](./LICENSE))  
+> **Live App:** [https://stayfinder-web-sepia.vercel.app](https://stayfinder-web-sepia.vercel.app)  
+> **Live API Health:** [https://stayfinder-api-seven.vercel.app/api/v1/health/ready](https://stayfinder-api-seven.vercel.app/api/v1/health/ready)  
+> **Source Repository:** [https://github.com/usmannaseer-dev/stayfinder](https://github.com/usmannaseer-dev/stayfinder) (Public · MIT [LICENSE](./LICENSE))  
 > **Runtime Budget:** \$0 (GitHub Free · Vercel Hobby · MongoDB Atlas M0 Free · Google Gemini API Free Tier · OpenFreeMap · Nominatim). No credit card or paid services required.  
 > **Reference Inspiration:** Informed by modern stay-marketplace UX patterns (Airbnb stays discovery & request-to-book flow) using an original StayFinder visual identity (*Indus Teal & Lahore Terracotta*), original copy, and locally stored licensed demo imagery.
 
@@ -54,7 +56,7 @@ Four bounded **LangGraph.js** workflows with mandatory pre-egress PII redaction,
 
 ### 1. Install & Configure
 ```bash
-git clone https://github.com/<your-handle>/stayfinder.git
+git clone https://github.com/usmannaseer-dev/stayfinder.git
 cd stayfinder
 pnpm install
 cp .env.example .env
