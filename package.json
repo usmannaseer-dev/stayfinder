@@ -1,0 +1,35 @@
+{
+  "name": "stayfinder",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "mongodb-memory-server"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @stayfinder/api --filter @stayfinder/web dev",
+    "dev:api": "pnpm --filter @stayfinder/api dev",
+    "dev:web": "pnpm --filter @stayfinder/web dev",
+    "build:shared": "pnpm --filter @stayfinder/shared build",
+    "build:api": "pnpm build:shared && pnpm --filter @stayfinder/api build",
+    "build:web": "pnpm build:shared && pnpm --filter @stayfinder/web build",
+    "build": "pnpm build:shared && pnpm --filter @stayfinder/api build && pnpm --filter @stayfinder/web build",
+    "lint": "pnpm --filter @stayfinder/shared lint && pnpm --filter @stayfinder/api lint && pnpm --filter @stayfinder/web lint",
+    "typecheck": "pnpm build:shared && pnpm --filter @stayfinder/api typecheck && pnpm --filter @stayfinder/web typecheck",
+    "test": "pnpm build:shared && pnpm --filter @stayfinder/api test",
+    "test:unit": "pnpm build:shared && pnpm --filter @stayfinder/api test:unit",
+    "test:integration": "pnpm build:shared && pnpm --filter @stayfinder/api test:integration",
+    "test:evals": "pnpm build:shared && pnpm --filter @stayfinder/api test:evals",
+    "test:e2e": "playwright test",
+    "seed": "pnpm build:shared && pnpm --filter @stayfinder/api seed",
+    "rag:ingest": "pnpm build:shared && pnpm --filter @stayfinder/api rag:ingest"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

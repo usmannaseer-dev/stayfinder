@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  /* StayFinder Original Palette — Warm Pakistani Hospitality */
+  --color-brand-primary: #0f6e6e;
+  --color-brand-primary-hover: #0b5555;
+  --color-brand-primary-soft: #eaf5f4;
+  --color-brand-accent: #c85a32;
+  --color-brand-accent-hover: #a94825;
+  --color-brand-accent-soft: #fdf0eb;
+
+  --color-canvas: #faf9f6;
+  --color-surface: #ffffff;
+  --color-muted: #f3f1ec;
+  --color-border: #e5e2da;
+  --color-border-strong: #cfc9bc;
+
+  --color-ink-primary: #1c1917;
+  --color-ink-secondary: #57534e;
+  --color-ink-muted: #726b65;
+
+  --color-success: #15803d;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef7e6;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-info: #1d4ed8;
+  --color-info-soft: #eff6ff;
+
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.05);
+  --shadow-card-hover: 0 8px 24px -6px rgb(28 25 23 / 0.12);
+  --shadow-pill: 0 4px 16px -2px rgb(28 25 23 / 0.10), 0 0 0 1px rgb(28 25 23 / 0.06);
+  --shadow-modal: 0 20px 48px -12px rgb(28 25 23 / 0.20);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
