@@ -26,6 +26,10 @@ const DEFAULT_STYLE_URL =
   process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
   'https://tiles.openfreemap.org/styles/liberty';
 
+if (typeof window !== 'undefined') {
+  maplibregl.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+}
+
 export default function ListingsMap({
   listings,
   onSearchBounds,

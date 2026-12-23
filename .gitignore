@@ -23,6 +23,7 @@ dist/
 build/
 .turbo/
 *.tsbuildinfo
+apps/web/public/maplibre/
 
 # Vercel local metadata
 .vercel/
