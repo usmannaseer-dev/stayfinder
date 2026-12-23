@@ -1,24 +1,18 @@
 # StayFinder — Autonomous Development Progress Log
 
 > **Updated:** 2026-12-23  
-> **Isolation Verification:** `gemini-ai-platform` was never opened, inspected, or modified. Zero external GitHub, Vercel, MongoDB Atlas, or cloud resources were created or modified.
+> **Isolation Verification:** `gemini-ai-platform` was never opened, inspected, or modified. Zero paid services or billing upgrades enabled.
 
 ---
 
-## Phase 1–6 Summary
-- **Documentation & Architecture:** `docs/ANALYSIS.md`, `docs/REFERENCE_AUDIT.md`, `docs/PRODUCT_REQUIREMENTS.md`, `docs/DESIGN_SYSTEM.md`, `docs/DECISIONS.md` (Decisions 11–16), `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API_DOCUMENTATION.md`, `docs/AUTHENTICATION.md`, `docs/SECURITY.md`, `docs/AI_AGENTS.md`, `docs/LLM_PROVIDERS.md`, `docs/RAG_PIPELINE.md`, `docs/FREE_TIER_LIMITS.md`, `docs/DEPLOYMENT.md`, `README_DEVELOPMENT.md`, `CHANGELOG.md`.
-- **Backend (`apps/api`):** Express 5 MVC + Services + Repositories across 12 Mongoose 9 models (`{ returnDocument: 'after' }`, zero deprecation warnings); `bcryptjs` + rotating opaque refresh token family reuse detection + host-only cookies; Origin/CSRF, Express 5-safe NoSQL sanitizer, MongoDB TTL atomic rate limiter; ACID `bookingVersion` transactional bookings; eligible unique reviews; unique favorites; cached server-side Nominatim geocoding; `StorageProvider` abstraction; admin moderation & `AuditLog`; idempotent 50-listing Pakistan seeder with embedding sync; 4 bounded LangGraph.js agents + 7-doc RAG pipeline.
-- **Frontend (`apps/web`):** Warm Pakistani Hospitality design system (Tailwind CSS v4), 8 original local licensed architectural photos, Next.js 16 `proxy.ts` guard, **19 `page.tsx` routes** (+ `_not-found` = 20 Next.js routes) including SSR dynamic SEO `/stays/[id]` (`generateMetadata`), interactive MapLibre `ListingsMap` + `LocationPickerMap`, Host Create & Edit (`/dashboard/listings/[id]/edit`), unified Guest/Host Dashboard, Admin Dashboard, and live `/ai-lab`.
+## Completed & Verified Locally
+- **Monorepo & Full-Stack Implementation:** `packages/shared`, `apps/api` (Express 5 MVC, 12 Mongoose 9 models, ACID `bookingVersion` bookings, rotating cookie auth, CSRF/NoSQL/TTL rate-limit middleware, 50-stay Pakistan seeder, 4 LangGraph.js agents, 7-doc RAG pipeline, `pnpm verify:live` live Gemini/Atlas harness), `apps/web` (Next.js 16, Tailwind v4, 19 pages + `_not-found` + `proxy.ts`, 8 local licensed photos, MapLibre `ListingsMap` & `LocationPickerMap`, SSR dynamic SEO `/stays/[id]`, Guest/Host/Admin dashboards, `/ai-lab`).
+- **Public-Repo & Security Hardening:** Added MIT `LICENSE`, hardened `.gitignore` (`.env`, `.env.*`, `!.env.example`, `.env.production`, `*.secret`), polished public `README.md`, added `pnpm e2e` and `pnpm verify:live` scripts, ran working-tree + Git-history + Next.js client-bundle secret scans (`0` secrets found).
+- **Documentation Maintained:** `docs/FREE_TIER_DEPLOYMENT.md`, `docs/LIVE_GEMINI_VERIFICATION.md`, `docs/SECURITY_AUDIT.md`, `docs/PRODUCTION_VERIFICATION.md`, `docs/TESTING.md`, `docs/RESUME_CHECKPOINT.md`.
+- **Verified Local Checks:** `pnpm typecheck` (`0`), `pnpm lint` (`0`), `pnpm build` (`0`), `pnpm test` (`38/38`), `pnpm e2e` (`2/2` Chromium at `1440×900` & `375×812`).
 
-## Phase 7 — Full Verification & E2E Hardening
-- **Status:** Completed (All local achievable tests passing 100%)
-- **Verified Results:**
-  - `pnpm test` → **36 / 36 passed** (`15.00s`, 0 Mongoose warnings) — 7 unit + 7 Supertest/MongoMemoryReplSet integration/concurrency/rate-limit `429`/embedding tests + 22 AI/RAG evals.
-  - `pnpm test:e2e` → **2 / 2 Playwright Chromium E2E suites passed** (`36.3s`) against real `next start` + Express 5 + `MongoMemoryReplSet` at **`1440×900`** and **`375×812`**.
-  - `pnpm lint` → **0 errors, 0 warnings**.
-  - `pnpm typecheck` → **0 errors**.
-  - `pnpm build` → All 3 workspace packages (`shared`, `api`, `web`) built cleanly.
-
-## Remaining Items Requiring External Credentials or User Authorization
-- Configure local `.env` with your dedicated StayFinder MongoDB Atlas M0 `MONGODB_URI` (isolated from `gemini-ai-platform`) and optional StayFinder `GEMINI_API_KEY`.
-- Create initial local Git commit after reviewing files, then authorize creating the standalone StayFinder GitHub repo and dual Vercel Hobby deployments (`stayfinder-web`, `stayfinder-api`) per `docs/DEPLOYMENT.md`.
+## Genuine External Blockers Requiring User Action
+1. **Dedicated StayFinder `GEMINI_API_KEY` (Free Tier):** Not present in `.env` or environment; Live Gemini generation & embeddings are marked `BLOCKED` (must pass before Vercel deployment).
+2. **Dedicated StayFinder MongoDB Atlas M0 (`MONGODB_URI`):** Not present in `.env` or environment; Atlas M0 connection & Vector Search retrieval are marked `BLOCKED`.
+3. **Public GitHub Repo Creation (`stayfinder`):** `gh` CLI is not installed locally; also flagged local Git commit author email (`~/.gitconfig` Gmail) so user can optionally switch to GitHub noreply email before public push.
+4. **Vercel Hobby Deployment (`stayfinder-api`, `stayfinder-web`):** Vercel MCP is authenticated on Hobby (`usmannaseerqureshi-1046`, GitHub namespace `usmannaseer-dev`), ready to deploy immediately after Blockers 1–3 are resolved.

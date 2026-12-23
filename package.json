@@ -26,6 +26,8 @@
     "test:integration": "pnpm build:shared && pnpm --filter @stayfinder/api test:integration",
     "test:evals": "pnpm build:shared && pnpm --filter @stayfinder/api test:evals",
     "test:e2e": "playwright test",
+    "e2e": "playwright test",
+    "verify:live": "pnpm build:shared && pnpm --filter @stayfinder/api verify:live",
     "seed": "pnpm build:shared && pnpm --filter @stayfinder/api seed",
     "rag:ingest": "pnpm build:shared && pnpm --filter @stayfinder/api rag:ingest"
   },

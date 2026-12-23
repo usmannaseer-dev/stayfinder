@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createListingSchema,
   passwordSchema,
   registerSchema,
 } from '@stayfinder/shared';
+import { GeminiLlmAdapter } from '../../src/ai/llm/adapters.js';
 import { redactPii, wrapUntrustedData } from '../../src/ai/llm/pii-redactor.js';
+import { AiProviderError } from '../../src/ai/llm/types.js';
 import { auditListingDraftAgainstFacts } from '../../src/ai/workflows/listingWriter.workflow.js';
 import {
   hasDangerousKeys,
@@ -112,5 +114,53 @@ describe('Security & Domain Unit Tests', () => {
       }
     );
     expect(warnings.length).toBeGreaterThanOrEqual(3);
+  });
+
+  describe('GeminiLlmAdapter error handling (zero key leakage)', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('maps HTTP 429 to RATE_LIMITED (non-retryable) without exposing API key', async () => {
+      const secretKey = 'AIzaFakeSecretKeyForUnitTest1234567890';
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response('Quota exceeded', { status: 429 })
+      );
+      const adapter = new GeminiLlmAdapter(secretKey, 'gemini-3.8-flash');
+      try {
+        await adapter.generate(
+          { systemPrompt: 'Sys', userPrompt: 'Hi' },
+          new AbortController().signal
+        );
+        expect.unreachable('Expected RATE_LIMITED error');
+      } catch (err) {
+        expect(err).toBeInstanceOf(AiProviderError);
+        const aiErr = err as AiProviderError;
+        expect(aiErr.code).toBe('RATE_LIMITED');
+        expect(aiErr.retryable).toBe(false);
+        expect(aiErr.message).not.toContain(secretKey);
+      }
+    });
+
+    it('maps HTTP 401/403 invalid API key safely without exposing API key', async () => {
+      const secretKey = 'AIzaAnotherFakeKeyForUnitTest987654321';
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response('API key not valid', { status: 403 })
+      );
+      const adapter = new GeminiLlmAdapter(secretKey, 'gemini-3.8-flash');
+      try {
+        await adapter.generate(
+          { systemPrompt: 'Sys', userPrompt: 'Hi' },
+          new AbortController().signal
+        );
+        expect.unreachable('Expected PROVIDER_UNAVAILABLE error');
+      } catch (err) {
+        expect(err).toBeInstanceOf(AiProviderError);
+        const aiErr = err as AiProviderError;
+        expect(aiErr.code).toBe('PROVIDER_UNAVAILABLE');
+        expect(aiErr.retryable).toBe(false);
+        expect(aiErr.message).not.toContain(secretKey);
+      }
+    });
   });
 });

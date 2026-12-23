@@ -4,10 +4,17 @@ node_modules/
 
 # Environment & Secrets (NEVER commit)
 .env
+.env.*
+!.env.example
 .env.local
+.env.development
+.env.production
+.env.staging
 .env.*.local
 *.pem
 *.key
+*.secret
+*credentials*.json
 
 # Build & Framework outputs
 .next/

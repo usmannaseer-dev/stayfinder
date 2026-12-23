@@ -14,6 +14,7 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:evals": "vitest run src/ai/evals",
+    "verify:live": "tsx src/ai/evals/liveVerify.ts",
     "seed": "tsx src/seed/runSeed.ts",
     "rag:ingest": "tsx src/ai/rag/runIngest.ts"
   },
