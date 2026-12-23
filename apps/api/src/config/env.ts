@@ -44,7 +44,7 @@ const envSchema = z
     ADMIN_PASSWORD: z.string().min(8).default('ChangeMeAdmin123!'),
 
     LLM_PROVIDER: z.enum(['gemini', 'groq', 'openrouter', 'mock']).default('mock'),
-    LLM_MODEL: z.string().min(1).default('gemini-3.8-flash'),
+    LLM_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
     LLM_FALLBACK_PROVIDERS: z.string().default(''),
     GEMINI_API_KEY: z.string().default(''),
     GROQ_API_KEY: z.string().default(''),

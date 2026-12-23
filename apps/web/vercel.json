@@ -1,4 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "fluid": true
+  "fluid": true,
+  "regions": ["sin1"],
+  "buildCommand": "cd ../.. && pnpm --filter @stayfinder/shared build && pnpm --filter @stayfinder/web build"
 }
