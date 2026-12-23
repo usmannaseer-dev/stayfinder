@@ -33,6 +33,13 @@ coverage/
 playwright-report/
 test-results/
 
+# Local agent / assistant files (never commit to Git)
+AGENTS.md
+CLAUDE.md
+.cursor/
+.claude/
+.gemini/
+
 # Logs & OS artifacts
 *.log
 npm-debug.log*

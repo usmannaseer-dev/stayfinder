@@ -10,6 +10,41 @@ A full-stack property and stay discovery marketplace for Pakistan (priced in `PK
 
 ---
 
+## Live Application Links
+
+### Public Marketplace & AI Showcase
+- **Home:** https://stayfinder-web-sepia.vercel.app
+- **Browse Stays & Interactive Vector Map:** https://stayfinder-web-sepia.vercel.app/stays
+- **Live Gemini AI Lab:** https://stayfinder-web-sepia.vercel.app/ai-lab
+- **RAG Help Center:** https://stayfinder-web-sepia.vercel.app/help
+
+### Authentication
+- **Sign In (Users & Admin):** https://stayfinder-web-sepia.vercel.app/login
+- **Create User Account:** https://stayfinder-web-sepia.vercel.app/register
+
+### User Dashboard (Guest & Host)
+*(Sign in or register an account at `/register` to access)*
+- **Dashboard Overview:** https://stayfinder-web-sepia.vercel.app/dashboard
+- **My Bookings & Incoming Host Requests:** https://stayfinder-web-sepia.vercel.app/dashboard/bookings
+- **My Listings (Host):** https://stayfinder-web-sepia.vercel.app/dashboard/listings
+- **Create Listing (with AI Listing Writer):** https://stayfinder-web-sepia.vercel.app/dashboard/listings/new
+- **Saved Favorites:** https://stayfinder-web-sepia.vercel.app/dashboard/favorites
+- **Profile & Password Security:** https://stayfinder-web-sepia.vercel.app/dashboard/profile
+
+### Admin Panel
+*(Requires signing in at `/login` with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured privately in your server environment — no credentials are stored in this repository)*
+- **Admin Dashboard Overview:** https://stayfinder-web-sepia.vercel.app/admin
+- **Listing Moderation Queue (+ AI Risk Scan):** https://stayfinder-web-sepia.vercel.app/admin/listings
+- **User Management (Block / Unblock):** https://stayfinder-web-sepia.vercel.app/admin/users
+- **All Platform Bookings:** https://stayfinder-web-sepia.vercel.app/admin/bookings
+- **Audit Logs:** https://stayfinder-web-sepia.vercel.app/admin/audit
+
+### Backend API & Source
+- **API Readiness & Atlas Health:** https://stayfinder-api-seven.vercel.app/api/v1/health/ready
+- **Public GitHub Repository:** https://github.com/usmannaseer-dev/stayfinder
+
+---
+
 ## Core Features
 
 ### Marketplace & Discovery

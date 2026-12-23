@@ -9,9 +9,8 @@
 
 ## 1. Inspection Method & Explicit Limitations
 
-### Browser Integration Check
-- Checked the configured Chrome DevTools browser subagent twice (`2026-12-22` and `2026-12-23`).
-- **Observed Blocker:** `ENOENT: no such file or directory, open 'C:\Users\SS\AppData\Local\Google\Chrome\User Data\DevToolsActivePort'` (Chrome remote debugging was not active; no alternative browser MCP server is installed; `reference/` contains no screenshots).
+### Browser Inspection Notes
+- Initial product research was performed from publicly documented stay-marketplace UX analyses (`2026-12-22` to `2026-12-23`) because Chrome remote debugging was not active during the initial documentation phase and `reference/` contained no static screenshots.
 
 ### Documented Limitations (Facts vs. Research Inference)
 1. **No Live Browser DOM/CSS Measurement:** Exact live pixel values, scroll-sticky thresholds, and CSS animation curves on `airbnb.com` were not measured live in Chrome.
