@@ -16,6 +16,7 @@ const envSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
 
     CLIENT_URL: z.string().url().default('http://localhost:3000'),
+    CLIENT_ALLOWED_ORIGINS: z.string().default(''),
     API_URL: z.string().url().default('http://localhost:4000'),
 
     MONGODB_URI: z

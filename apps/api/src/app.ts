@@ -36,9 +36,21 @@ export function createApp(): Express {
       crossOriginResourcePolicy: { policy: 'same-site' },
     })
   );
+  const allowedOrigins = new Set<string>([
+    env.CLIENT_URL,
+    ...env.CLIENT_ALLOWED_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ]);
+
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin(origin, cb) {
+        if (!origin || allowedOrigins.has(origin)) {
+          return cb(null, true);
+        }
+        return cb(null, false);
+      },
       credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-Request-Id', 'X-Requested-With', 'Idempotency-Key'],

@@ -18,6 +18,20 @@ function extractOrigin(urlStr: string): string | null {
   }
 }
 
+function getAllowedOrigins(): Set<string> {
+  const env = getEnv();
+  const allowed = new Set<string>();
+  const primary = extractOrigin(env.CLIENT_URL);
+  if (primary) allowed.add(primary);
+  for (const extra of env.CLIENT_ALLOWED_ORIGINS.split(',')) {
+    const trimmed = extra.trim();
+    if (!trimmed) continue;
+    const origin = extractOrigin(trimmed);
+    if (origin) allowed.add(origin);
+  }
+  return allowed;
+}
+
 export function originCsrfMiddleware(
   req: Request,
   _res: Response,
@@ -34,7 +48,7 @@ export function originCsrfMiddleware(
     return next();
   }
 
-  const allowedOrigin = extractOrigin(getEnv().CLIENT_URL);
+  const allowedOrigins = getAllowedOrigins();
   const originHeader = req.header('origin');
   const refererHeader = req.header('referer');
 
@@ -55,7 +69,7 @@ export function originCsrfMiddleware(
       ? extractOrigin(refererHeader)
       : null;
 
-  if (!candidate || candidate !== allowedOrigin) {
+  if (!candidate || !allowedOrigins.has(candidate)) {
     return next(
       new ForbiddenError('Invalid request origin', 'CSRF_REJECTED')
     );
