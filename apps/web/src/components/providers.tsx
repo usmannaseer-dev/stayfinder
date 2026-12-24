@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
+import { ConciergeWidget } from '@/components/ai/concierge-widget';
 
 interface ToastItem {
   id: string;
@@ -86,9 +87,10 @@ export function Providers({ children }: { children: ReactNode }) {
           </div>
         )}
         {children}
+        <ConciergeWidget />
         <div
           aria-live="polite"
-          className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2"
+          className="pointer-events-none fixed top-20 right-4 z-50 flex w-full max-w-sm flex-col gap-2"
         >
           {toasts.map((t) => (
             <div

@@ -197,16 +197,75 @@ export interface AiQuotaSnapshotDto {
   activeModel: string;
 }
 
+export type AiConciergeIntent =
+  | 'property_search'
+  | 'property_info'
+  | 'booking_account'
+  | 'faq_help'
+  | 'hybrid';
+
 export interface AiChatResponseDto {
   sessionId: string;
   runId: string;
-  agent: 'search_concierge' | 'help_assistant';
+  agent: 'concierge' | 'search_concierge' | 'help_assistant';
+  intent?: AiConciergeIntent;
   answer: string;
   listings?: ListingCardDto[];
   citations?: AiCitationDto[];
   insufficientEvidence?: boolean;
+  requiresAuthPrompt?: boolean;
   trace: AiTraceDto;
   quota: AiQuotaSnapshotDto;
+}
+
+export interface AiChatMessageDto {
+  role: 'user' | 'assistant';
+  content: string;
+  citations?: Array<{
+    chunkId: string;
+    sourceTitle: string;
+    sectionHeading: string;
+  }>;
+  listings?: ListingCardDto[];
+  createdAt: string;
+}
+
+export interface AiSessionSummaryDto {
+  id: string;
+  agent: 'concierge' | 'search_concierge' | 'help_assistant';
+  title: string;
+  messageCount: number;
+  updatedAt: string;
+}
+
+export interface AiSessionDetailDto extends AiSessionSummaryDto {
+  messages: AiChatMessageDto[];
+}
+
+export interface AiRagDiagnosticsDto {
+  knowledgeChunkCount: number;
+  publicChunkCount: number;
+  adminChunkCount: number;
+  approvedListingsCount: number;
+  embeddedListingsCount: number;
+  embeddingProvider: string;
+  embeddingModel: string;
+  embeddingDimensions: number;
+  llmProvider: string;
+  llmModel: string;
+  atlasVectorSearchEnabled: boolean;
+  vectorIndexes: Array<{
+    collection: string;
+    name: string;
+    status: string;
+    queryable: boolean;
+  }>;
+  runsLast24h: {
+    total: number;
+    byAgent: Record<string, number>;
+    byProvider: Record<string, number>;
+    degradedCount: number;
+  };
 }
 
 export interface AiListingDraftResponseDto {

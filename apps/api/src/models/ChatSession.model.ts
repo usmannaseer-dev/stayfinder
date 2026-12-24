@@ -14,8 +14,9 @@ export interface IChatMessage {
 
 export interface IChatSession extends Document {
   _id: Types.ObjectId;
-  user: Types.ObjectId;
-  agent: 'search_concierge' | 'help_assistant';
+  user?: Types.ObjectId | null;
+  anonSessionHash?: string | null;
+  agent: 'concierge' | 'search_concierge' | 'help_assistant';
   title: string;
   messages: IChatMessage[];
   expiresAt: Date;
@@ -46,8 +47,13 @@ const chatMessageSchema = new Schema<IChatMessage>(
 
 const chatSessionSchema = new Schema<IChatSession>(
   {
-    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    agent: { type: String, enum: ['search_concierge', 'help_assistant'], required: true },
+    user: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    anonSessionHash: { type: String, default: null },
+    agent: {
+      type: String,
+      enum: ['concierge', 'search_concierge', 'help_assistant'],
+      required: true,
+    },
     title: { type: String, maxlength: 100, default: 'Conversation' },
     messages: { type: [chatMessageSchema], default: [] },
     expiresAt: { type: Date, required: true },
@@ -56,6 +62,7 @@ const chatSessionSchema = new Schema<IChatSession>(
 );
 
 chatSessionSchema.index({ user: 1, agent: 1, updatedAt: -1 });
+chatSessionSchema.index({ anonSessionHash: 1, updatedAt: -1 });
 chatSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const ChatSessionModel =

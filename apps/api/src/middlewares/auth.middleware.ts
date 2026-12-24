@@ -24,7 +24,12 @@ export async function optionalAuthenticate(
   }
   try {
     const payload = verifyAccessToken(token);
-    req.auth = { userId: payload.sub, role: payload.role };
+    const user = await UserModel.findById(payload.sub)
+      .select('_id role isBlocked')
+      .lean();
+    if (user && !user.isBlocked) {
+      req.auth = { userId: user._id.toString(), role: user.role };
+    }
   } catch {
     // Ignore expired/invalid token on optional public routes
   }

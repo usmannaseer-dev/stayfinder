@@ -465,6 +465,140 @@ export class MockLlmAdapter implements LlmProvider {
       };
     }
 
+    if (task === 'concierge_intent') {
+      const q = String(req.metadata?.rawQuery || '');
+      const hasListingCtx = Boolean(req.metadata?.hasListingContext);
+      const lower = q.toLowerCase();
+      const parsed = parseSearchIntentDeterministic(q);
+      const isAccountQ =
+        /\b(my booking|my bookings|my trip|my trips|my reservation|my favorites|my saved|my listings|booking status|check my booking)\b/i.test(
+          lower
+        );
+      const isPropertyInfoQ =
+        /\b(this property|this stay|allow pets|pet|check-?in|check-?out|cleaning fee|is parking available|what amenities are available at)\b/i.test(
+          lower
+        ) || (hasListingCtx && /\b(amenities|parking|pets|price|bedrooms|guests)\b/i.test(lower));
+      const isSearchQ =
+        /\b(find|show me|search|stays? in|properties|available for this weekend|affordable|luxury|couples|mountain-?view|swimming pool|near murree|northern pakistan|two-bedroom|six guests)\b/i.test(
+          lower
+        ) ||
+        Boolean(parsed.city || parsed.type || parsed.maxPrice || parsed.minPrice || parsed.guests || parsed.bedrooms);
+
+      const intent = isAccountQ
+        ? 'booking_account'
+        : isPropertyInfoQ && !isSearchQ
+          ? 'property_info'
+          : isSearchQ
+            ? 'property_search'
+            : 'faq_help';
+
+      return {
+        text: JSON.stringify({ intent, filters: parsed }),
+        provider: 'mock',
+        model: this.model,
+        tokenEstimate: null,
+      };
+    }
+
+    if (task === 'concierge_answer') {
+      const listings = (req.metadata?.listings as Array<{ title: string; city: string; pricePerNight: number }>) || [];
+      const chunks = (req.metadata?.chunks as Array<{ chunkId: string; sourceTitle: string; text: string }>) || [];
+      const accountSummary = String(req.metadata?.accountSummary || '');
+      const propertySummary = String(req.metadata?.propertySummary || '');
+      const requiresAuthPrompt = Boolean(req.metadata?.requiresAuthPrompt);
+
+      if (requiresAuthPrompt) {
+        const cited = chunks.slice(0, 1).map((c) => c.chunkId);
+        const policyNote = chunks[0] ? ` ${chunks[0].text.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')}` : '';
+        return {
+          text: JSON.stringify({
+            sufficientEvidence: true,
+            answer: `To view your personal bookings, favorites, or hosted listings, please sign in to your StayFinder account first.${policyNote}`.trim(),
+            citedChunkIds: cited,
+          }),
+          provider: 'mock',
+          model: this.model,
+          tokenEstimate: null,
+        };
+      }
+
+      if (accountSummary) {
+        const cited = chunks.slice(0, 1).map((c) => c.chunkId);
+        return {
+          text: JSON.stringify({
+            sufficientEvidence: true,
+            answer: accountSummary,
+            citedChunkIds: cited,
+          }),
+          provider: 'mock',
+          model: this.model,
+          tokenEstimate: null,
+        };
+      }
+
+      if (propertySummary) {
+        const cited = chunks.slice(0, 1).map((c) => c.chunkId);
+        return {
+          text: JSON.stringify({
+            sufficientEvidence: true,
+            answer: propertySummary,
+            citedChunkIds: cited,
+          }),
+          provider: 'mock',
+          model: this.model,
+          tokenEstimate: null,
+        };
+      }
+
+      if (listings.length > 0) {
+        const preview = listings
+          .slice(0, 3)
+          .map((l) => `${l.title} in ${l.city} (PKR ${l.pricePerNight.toLocaleString('en-PK')}/night)`)
+          .join(', ');
+        return {
+          text: JSON.stringify({
+            sufficientEvidence: true,
+            answer: `I found ${listings.length} verified StayFinder stay${listings.length === 1 ? '' : 's'} matching your criteria, including ${preview}. Open any property card below to inspect full amenities, check availability, or submit a booking request.`,
+            citedChunkIds: [],
+          }),
+          provider: 'mock',
+          model: this.model,
+          tokenEstimate: null,
+        };
+      }
+
+      if (chunks.length > 0) {
+        const primary = chunks[0]!;
+        const summary = primary.text
+          .split(/(?<=[.!?])\s+/)
+          .slice(0, 3)
+          .join(' ');
+        const cited = chunks.slice(0, 2).map((c) => c.chunkId);
+        return {
+          text: JSON.stringify({
+            sufficientEvidence: true,
+            answer: summary,
+            citedChunkIds: cited,
+          }),
+          provider: 'mock',
+          model: this.model,
+          tokenEstimate: null,
+        };
+      }
+
+      return {
+        text: JSON.stringify({
+          sufficientEvidence: false,
+          answer:
+            "I couldn't find verified StayFinder listings or policy details matching that exact request right now. Try broadening your search filters or ask about stays in Pakistan, booking requests, cancellations, or hosting.",
+          citedChunkIds: [],
+        }),
+        provider: 'mock',
+        model: this.model,
+        tokenEstimate: null,
+      };
+    }
+
     return {
       text: 'Deterministic mock response completed.',
       provider: 'mock',
@@ -479,7 +613,22 @@ function capitalize(str: string): string {
 }
 
 /**
- * Deterministic natural-language parser used both by MockLlmAdapter and by Search Concierge's
+ * Computes upcoming Friday -> Sunday UTC ISO dates when a user asks about "this weekend".
+ */
+export function getUpcomingWeekendRange(): { checkIn: string; checkOut: string } {
+  const now = new Date();
+  const utcDay = now.getUTCDay(); // 0=Sun..5=Fri..6=Sat
+  const daysUntilFri = utcDay <= 5 ? 5 - utcDay : 6;
+  const fri = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + Math.max(1, daysUntilFri)));
+  const sun = new Date(fri.getTime() + 2 * 24 * 60 * 60 * 1000);
+  return {
+    checkIn: fri.toISOString().slice(0, 10),
+    checkOut: sun.toISOString().slice(0, 10),
+  };
+}
+
+/**
+ * Deterministic natural-language parser used both by MockLlmAdapter and by Concierge's
  * zero-cost quota-exhausted fallback so users can always find real approved listings.
  */
 export function parseSearchIntentDeterministic(query: string): {
@@ -490,6 +639,9 @@ export function parseSearchIntentDeterministic(query: string): {
   guests?: number;
   bedrooms?: number;
   amenities?: string[];
+  checkIn?: string;
+  checkOut?: string;
+  sort?: 'newest' | 'price_asc' | 'price_desc' | 'rating_desc';
   keywords?: string;
 } {
   const lower = query.toLowerCase();
@@ -524,6 +676,9 @@ export function parseSearchIntentDeterministic(query: string): {
   const type = typeMap.find(([kw]) => lower.includes(kw))?.[1];
 
   let maxPrice: number | undefined;
+  let minPrice: number | undefined;
+  let sort: 'newest' | 'price_asc' | 'price_desc' | 'rating_desc' | undefined;
+
   const maxMatch = /(?:under|below|max|less than|<=?)\s*(?:pkr|rs\.?)?\s*(\d{1,3}(?:,\d{3})+|\d+)(k)?/i.exec(
     lower
   );
@@ -532,30 +687,78 @@ export function parseSearchIntentDeterministic(query: string): {
     maxPrice = maxMatch[2] ? rawNum * 1000 : rawNum;
   }
 
+  if (/\b(affordable|budget|cheap|low price|economical)\b/i.test(lower)) {
+    sort = 'price_asc';
+    if (!maxPrice) maxPrice = 18000;
+  }
+  if (/\b(luxury|premium|upscale|high-?end|five-?star)\b/i.test(lower)) {
+    sort = 'price_desc';
+    minPrice = 22000;
+  }
+
+  const wordNumMap: Record<string, number> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+  };
+
   let guests: number | undefined;
-  const guestMatch = /(\d+)\s*(?:guests?|people|persons?|adults?)/i.exec(lower);
-  if (guestMatch) guests = Math.min(20, Math.max(1, Number(guestMatch[1])));
+  const guestMatch = /(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:guests?|people|persons?|adults?)/i.exec(
+    lower
+  );
+  if (guestMatch) {
+    const raw = guestMatch[1]!.toLowerCase();
+    const num = wordNumMap[raw] ?? Number(raw);
+    if (Number.isFinite(num)) guests = Math.min(20, Math.max(1, num));
+  } else if (/\bcouples?\b/i.test(lower)) {
+    guests = 2;
+  }
 
   let bedrooms: number | undefined;
-  const bedMatch = /(\d+)\s*(?:bedrooms?|beds?|bhk)/i.exec(lower);
-  if (bedMatch) bedrooms = Math.min(15, Math.max(0, Number(bedMatch[1])));
+  const bedMatch = /(\d+|one|two|three|four|five|six)\s*-?\s*(?:bedrooms?|beds?|bhk)/i.exec(lower);
+  if (bedMatch) {
+    const raw = bedMatch[1]!.toLowerCase();
+    const num = wordNumMap[raw] ?? Number(raw);
+    if (Number.isFinite(num)) bedrooms = Math.min(15, Math.max(0, num));
+  }
 
   const amenities: string[] = [];
   if (lower.includes('wifi') || lower.includes('wi-fi')) amenities.push('wifi');
   if (lower.includes('parking')) amenities.push('parking');
   if (lower.includes('kitchen')) amenities.push('kitchen');
-  if (lower.includes('mountain')) amenities.push('mountain_view');
+  if (lower.includes('mountain') || lower.includes('northern pakistan')) amenities.push('mountain_view');
   if (lower.includes('workspace') || lower.includes('work')) amenities.push('workspace');
   if (lower.includes('family')) amenities.push('family_friendly');
   if (lower.includes('garden')) amenities.push('garden');
-  if (lower.includes('ac') || lower.includes('air conditioning')) amenities.push('ac');
+  if (/\b(ac|air conditioning)\b/i.test(lower)) amenities.push('ac');
+  if (/\b(pool|swimming pool|swimming pools)\b/i.test(lower)) amenities.push('swimming_pool');
+  if (/\b(pet-?friendly|pets? allowed|with pets?)\b/i.test(lower)) amenities.push('pet_friendly');
+
+  let checkIn: string | undefined;
+  let checkOut: string | undefined;
+  if (/\b(this weekend|upcoming weekend)\b/i.test(lower)) {
+    const wk = getUpcomingWeekendRange();
+    checkIn = wk.checkIn;
+    checkOut = wk.checkOut;
+  }
 
   return {
     ...(city ? { city: city.replace(/\b\w/g, (l) => l.toUpperCase()) } : {}),
     ...(type ? { type } : {}),
     ...(maxPrice ? { maxPrice } : {}),
+    ...(minPrice ? { minPrice } : {}),
     ...(guests ? { guests } : {}),
     ...(bedrooms !== undefined ? { bedrooms } : {}),
     ...(amenities.length > 0 ? { amenities } : {}),
+    ...(checkIn ? { checkIn } : {}),
+    ...(checkOut ? { checkOut } : {}),
+    ...(sort ? { sort } : {}),
   };
 }

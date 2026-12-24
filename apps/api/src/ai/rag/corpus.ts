@@ -40,46 +40,60 @@ export const APPROVED_KNOWLEDGE_CORPUS: readonly KnowledgeDocument[] = [
     category: 'policy',
     visibility: 'public',
     allowedRoles: ['user', 'admin'],
-    updatedAt: '2026-12-23T00:00:00.000Z',
+    updatedAt: '2026-12-24T00:00:00.000Z',
     body: `## How Booking Requests Work
-StayFinder operates as a request-to-book property marketplace in Pakistan with prices displayed in Pakistani Rupees (PKR). StayFinder does not collect online payments, credit card details, or security deposits.
+StayFinder operates as a request-to-book property marketplace in Pakistan with prices displayed in Pakistani Rupees (PKR). To book a property, open any approved listing detail page, choose your check-in and check-out dates plus guest count, optionally add a note for the host, and click "Submit Booking Request" (you must be signed in). StayFinder does not collect online payments, credit card details, or security deposits, and therefore has no online payment or online refund processing flow.
 
 ## Date Blocking and Host Confirmation
-Only confirmed bookings block dates on a listing calendar. Submitting a booking request creates a pending request with status "requested". When the host confirms a request, StayFinder locks those dates inside a database transaction and automatically declines competing overlapping requests for the same dates.
+Only confirmed bookings block dates on a listing calendar. Submitting a booking request creates a pending request with status "requested". There is no guaranteed automatic confirmation timer—confirmation happens when the property host reviews and approves your request from their Host Dashboard. When the host confirms a request, StayFinder locks those dates inside an ACID database transaction and automatically declines competing overlapping requests for the same dates.
 
-## Booking Limits
-Guests must select a check-in date today or later, stay between 1 and 90 consecutive nights, and stay within the listing's maximum guest capacity. Hosts cannot submit booking requests for their own properties.`,
+## Checking Status, Modifying Reservations and Booking Limits
+You can check the live status of your bookings anytime by signing in and visiting Dashboard -> Bookings & Requests (statuses: requested, confirmed, declined, cancelled, or completed). StayFinder does not currently support editing dates or guest counts in-place on an existing booking; to modify a reservation before check-in, cancel the existing request or booking and submit a new booking request for your updated dates. Guests must select a check-in date today or later, stay between 1 and 90 consecutive nights, and stay within the listing's maximum guest capacity. Hosts cannot submit booking requests for their own properties.`,
   },
   {
     sourceId: 'cancellation-policy',
-    sourceTitle: 'Cancellation and Declined Request Policy',
+    sourceTitle: 'Cancellation, Declines and Refund Policy',
     sourcePath: 'docs/knowledge/cancellation-policy.md',
     category: 'policy',
     visibility: 'public',
     allowedRoles: ['user', 'admin'],
-    updatedAt: '2026-12-23T00:00:00.000Z',
-    body: `## Guest Cancellations
-Guests may cancel a booking in "requested" or "confirmed" status from their User Dashboard under My Trips, provided the cancellation occurs before the check-in date. Cancelled confirmed stays immediately release those dates back to the listing calendar.
+    updatedAt: '2026-12-24T00:00:00.000Z',
+    body: `## Guest Cancellations and Refunds
+Guests may cancel a booking in "requested" or "confirmed" status from their User Dashboard under Bookings & Requests, provided the cancellation occurs before the check-in date. Cancelled confirmed stays immediately release those dates back to the listing calendar. Because StayFinder does not process online payments or hold deposits, no online refund is needed when cancelling a booking on StayFinder.
 
-## Host Declines
-Hosts may decline any incoming "requested" booking and optionally provide a note explaining the reason. Once declined or cancelled, a booking enters a terminal state and cannot be reopened.`,
+## What Happens When a Host Declines a Request
+Hosts may decline any incoming "requested" booking and optionally include a note explaining the reason (for example, dates already committed or maintenance). Once declined or cancelled, a booking enters a terminal state and cannot be reopened. Declined requests never block dates and never charge you—you can immediately search and submit a new booking request for another available property.`,
+  },
+  {
+    sourceId: 'property-rules-and-fees',
+    sourceTitle: 'Property Amenities, House Rules, Check-In and Fees',
+    sourcePath: 'docs/knowledge/property-rules-and-fees.md',
+    category: 'policy',
+    visibility: 'public',
+    allowedRoles: ['user', 'admin'],
+    updatedAt: '2026-12-24T00:00:00.000Z',
+    body: `## Nightly Pricing and Cleaning Fees
+StayFinder displays each stay's nightly rate transparently in whole Pakistani Rupees (PKR), and the booking summary multiplies the nightly rate by your number of nights. StayFinder does not add platform service fees or separate online cleaning fees; if an individual host mentions optional housekeeping or cleaning arrangements, those appear in the property description or should be confirmed with the host in your booking note.
+
+## Check-In, Check-Out, Pets and Parking
+Standard check-in and check-out times are not fixed globally across StayFinder—check each property's description for host instructions or confirm arrival and departure times directly in your booking request note before check-in. Likewise, amenities such as Free Parking, High-speed Wi-Fi, Air Conditioning, Swimming Pool, and Pet Friendly status are listed explicitly on each property's detail page; if pet allowance is not explicitly listed as Pet Friendly on a stay, assume pets require host confirmation first.`,
   },
   {
     sourceId: 'hosting-guidelines',
-    sourceTitle: 'Hosting and Listing Moderation Guidelines',
+    sourceTitle: 'Account Management, Hosting and Listing Guidelines',
     sourcePath: 'docs/knowledge/hosting-guidelines.md',
     category: 'hosting',
     visibility: 'public',
     allowedRoles: ['user', 'admin'],
-    updatedAt: '2026-12-23T00:00:00.000Z',
-    body: `## Creating a Stay Listing
-Any authenticated StayFinder user can create a property listing from Dashboard -> My Listings -> List a Stay. All new listings start in "pending" status until reviewed and approved by a StayFinder administrator.
+    updatedAt: '2026-12-24T00:00:00.000Z',
+    body: `## Creating an Account and Becoming a Host
+To create a StayFinder account, visit the Register page (/register) and sign up with your name, email address, and a password of at least 8 characters. There is no separate host application—every authenticated StayFinder user can immediately become a host and publish properties from Dashboard -> My Listings -> List a Stay (/dashboard/listings/new).
 
-## Accuracy and Pricing Rules
-Hosts must list accurate nightly rates in whole PKR (between PKR 1,000 and PKR 1,000,000), truthful bedroom and guest counts, and only amenities genuinely available at the stay. Listings with fabricated claims or unverified badges are rejected.
+## Creating a Property Listing and Moderation
+To create a property listing, sign in and go to Dashboard -> My Listings -> List a Stay. Enter the property title, description (or use the built-in AI Listing Writer), property type, whole PKR nightly rate (PKR 1,000 to PKR 1,000,000), city, address, map location pin, guest/bedroom/bathroom capacity, genuine amenities, and photos. All new listings start in "pending" status until reviewed and approved by a StayFinder administrator.
 
-## Editing and Archiving
-Hosts can edit their own listings at any time. If a rejected listing is edited by its owner, it returns to "pending" status for re-review. Listings with upcoming confirmed bookings cannot be archived by the host.`,
+## Accuracy, Editing and Archiving
+Hosts must list accurate nightly rates, truthful bedroom and guest counts, and only amenities genuinely available at the stay. Listings with fabricated claims or unverified badges are rejected. Hosts can edit their own listings at any time; editing a rejected listing returns it to "pending" status for re-review. Listings with upcoming confirmed bookings cannot be archived by the host.`,
   },
   {
     sourceId: 'guest-safety-and-trust',
@@ -111,17 +125,20 @@ Authenticated users can save approved stays to their personal Favorites list by 
   },
   {
     sourceId: 'platform-faq',
-    sourceTitle: 'StayFinder Platform and AI Assistants FAQ',
+    sourceTitle: 'StayFinder Platform, Support and AI Assistants FAQ',
     sourcePath: 'docs/knowledge/platform-faq.md',
     category: 'faq',
     visibility: 'public',
     allowedRoles: ['user', 'admin'],
-    updatedAt: '2026-12-23T00:00:00.000Z',
+    updatedAt: '2026-12-24T00:00:00.000Z',
     body: `## Searching and Interactive Maps
 StayFinder lets visitors filter approved stays by city, property type, PKR price range, guests, bedrooms, amenities, dates, and map bounds. On desktop screens, the Stays page displays a split card list and MapLibre vector map powered by OpenFreeMap.
 
+## Contacting StayFinder Support
+Because StayFinder is a non-commercial portfolio marketplace, there is no live phone hotline or paid ticketing desk. For platform help, visit the Help Center (/help) or ask the StayFinder AI Concierge directly for booking policies, hosting steps, and account guidance. For stay-specific questions (such as arrival times or special requests), include a note for the property host when submitting your booking request.
+
 ## AI Assistants and Free-Tier Quotas
-StayFinder provides authenticated AI tools—Search Concierge, RAG Help Assistant, and Listing Writer—subject to daily per-user request quotas so the platform remains 100% free to operate. If daily AI quota is exhausted, deterministic database search remains fully available.`,
+StayFinder provides grounded AI assistants—StayFinder AI Concierge, Search Concierge, RAG Help Assistant, and Listing Writer—powered by free-tier Gemini models with daily request quotas so the platform remains 100% free to operate. If daily AI quota is exhausted, deterministic database search and Help Center policies remain fully available.`,
   },
   {
     sourceId: 'admin-moderation-sop',

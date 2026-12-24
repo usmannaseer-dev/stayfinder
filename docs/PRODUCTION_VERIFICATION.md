@@ -1,6 +1,6 @@
 # StayFinder — Production Verification Report
 
-> **Verified Date:** 2026-12-23  
+> **Verified Date:** 2026-12-24  
 > **Live Frontend URL:** `https://stayfinder-web-sepia.vercel.app`  
 > **Live Backend API URL:** `https://stayfinder-api-seven.vercel.app`  
 > **Public GitHub Repo:** `https://github.com/usmannaseer-dev/stayfinder` (`Public`, MIT)  
@@ -14,10 +14,10 @@
 |---|---|---|---|
 | TypeScript | `pnpm typecheck` | **PASS** | `0` errors across `shared`, `api`, `web` |
 | ESLint | `pnpm lint` | **PASS** | `0` errors, `0` warnings |
-| Production Build | `pnpm build` | **PASS** | `@stayfinder/shared`, `@stayfinder/api`, `@stayfinder/web` (19 pages + `_not-found` + `proxy.ts` + same-origin MapLibre worker) |
-| Unit, Integration, Concurrency & AI Evals | `pnpm test` | **PASS** | `38 / 38` passed (isolated from `.env` in `NODE_ENV=test`; includes ACID concurrency, TTL rate limiter `429`, 22 deterministic AI/RAG evals) |
-| Browser E2E (`1440px` & `375px`) | `pnpm e2e` | **PASS** | `2 / 2` Chromium E2E suites passed |
-| Live Gemini + Atlas M0 Verifier | `pnpm verify:live` | **PASS** | `6 / 6` live checks passed (`gemini-3.5-flash-lite`, `gemini-embedding-001` 768-dim, Atlas M0 ping, real `$vectorSearch` `AtlasVectorSearchEnabled=true`, grounded RAG + Concierge) |
+| Production Build | `pnpm build` | **PASS** | `@stayfinder/shared`, `@stayfinder/api`, `@stayfinder/web` (20 routes incl. `/icon.svg`, `/favicon.ico`, `proxy.ts`, floating AI Concierge & same-origin MapLibre worker) |
+| Unit, Integration, Concurrency & AI Evals | `pnpm test` | **PASS** | `40 / 40` passed (isolated from `.env` in `NODE_ENV=test`; includes `sf_session` cookie hint lifecycle, floating AI Concierge RAG/isolation/diagnostics, ACID concurrency, TTL rate limiter `429`, 22 AI/RAG evals) |
+| Browser E2E (`1440px` & `375px`) | `pnpm e2e` | **PASS** | `2 / 2` Chromium E2E suites passed (zero `404` incl. `/favicon.ico`, zero logged-out `/auth/me` & `/auth/refresh` `401`s, floating Concierge + mobile `375px` check) |
+| Live Gemini + Atlas M0 Verifier | `pnpm verify:live` | **PASS** | `6 / 6` live checks passed (`gemini-3.5-flash-lite`, `gemini-embedding-001` 768-dim, Atlas M0 ping, real `$vectorSearch` `AtlasVectorSearchEnabled=true`, grounded RAG + Search Concierge + Floating AI Concierge) |
 | Secret & Bundle Scan | `git grep` + `git log -p` + live JS scan | **PASS** | `0` exposed secrets, `0` `.env` in history, `0` personal emails in commits, `0` secrets in browser JS bundles |
 
 ---

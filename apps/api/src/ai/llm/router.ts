@@ -111,6 +111,45 @@ async function consumeGlobalProviderQuota(providerId: AiProviderId): Promise<boo
   return (updated?.count ?? 1) <= limit;
 }
 
+export async function consumeAnonDailyQuota(
+  ipHash: string
+): Promise<{ allowed: boolean; used: number; limit: number }> {
+  const limit = 12;
+  const key = `ai:anon:${ipHash}:${utcDateKey()}`;
+  const expiresAt = new Date(Date.now() + DAILY_BUCKET_TTL_MS);
+
+  const existing = await RateLimitBucketModel.findOne({ key }).lean();
+  if (existing && existing.count >= limit) {
+    return { allowed: false, used: existing.count, limit };
+  }
+
+  const updated = await RateLimitBucketModel.findOneAndUpdate(
+    { key },
+    { $inc: { count: 1 }, $setOnInsert: { expiresAt, tokens: 0 } },
+    { upsert: true, returnDocument: 'after' }
+  ).lean();
+
+  const used = updated?.count ?? 1;
+  return { allowed: used <= limit, used, limit };
+}
+
+export async function getAnonQuotaSnapshot(ipHash: string): Promise<AiQuotaSnapshotDto> {
+  const limit = 12;
+  const key = `ai:anon:${ipHash}:${utcDateKey()}`;
+  const doc = await RateLimitBucketModel.findOne({ key }).lean();
+  const used = doc?.count ?? 0;
+  const primary = getConfiguredProviderChain()[0]!;
+
+  return {
+    usedToday: used,
+    dailyLimit: limit,
+    remainingToday: Math.max(0, limit - used),
+    resetsAtUtc: nextUtcMidnightIso(),
+    activeProvider: primary.id,
+    activeModel: primary.model,
+  };
+}
+
 export async function getUserQuotaSnapshot(
   userId: string,
   role: UserRole

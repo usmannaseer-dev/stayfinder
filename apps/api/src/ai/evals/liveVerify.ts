@@ -12,6 +12,7 @@ import { AiProviderError } from '../llm/types.js';
 import { GeminiEmbeddingAdapter } from '../rag/embedding.adapter.js';
 import { RagService } from '../rag/rag.service.js';
 import { AtlasVectorStore } from '../rag/vector-store.js';
+import { runConciergeWorkflow } from '../workflows/concierge.workflow.js';
 import { runHelpAssistantWorkflow } from '../workflows/helpAssistant.workflow.js';
 import { runSearchConciergeWorkflow } from '../workflows/searchConcierge.workflow.js';
 
@@ -210,15 +211,24 @@ async function main() {
             'Find a stay in Lahore under PKR 20000',
             liveRouter
           );
+          const conciergeRes = await runConciergeWorkflow(
+            {
+              query: 'What is the cancellation policy on StayFinder?',
+              actor: { role: 'user', isAuthenticated: false },
+            },
+            { router: liveRouter, rag: liveRag }
+          );
           const groundedOk =
             !ragRes.insufficientEvidence &&
             ragRes.citations.length > 0 &&
             ragRes.provider === 'gemini' &&
-            searchRes.provider === 'gemini';
+            searchRes.provider === 'gemini' &&
+            conciergeRes.provider === 'gemini' &&
+            conciergeRes.citations.length > 0;
           results.push({
             name: 'RAG grounded responses (live)',
             status: groundedOk ? 'PASS' : 'FAIL',
-            detail: `RAG provider=${ragRes.provider}, citations=${ragRes.citations.map((c) => c.chunkId).join(',') || 'none'}; Concierge listings=${searchRes.listings.length}`,
+            detail: `RAG provider=${ragRes.provider}, citations=${ragRes.citations.map((c) => c.chunkId).join(',') || 'none'}; Concierge listings=${searchRes.listings.length}; FloatingConcierge citations=${conciergeRes.citations.map((c) => c.chunkId).join(',') || 'none'}`,
           });
         } else {
           results.push({

@@ -109,11 +109,49 @@ export class RagService {
   ) {
     await this.ensureCorpusLoaded();
     const [queryVector] = await this.embedder.embed([query], 'RETRIEVAL_QUERY');
-    return this.vectorStore.searchKnowledge(queryVector!, {
+    const candidates = await this.vectorStore.searchKnowledge(queryVector!, {
       role,
-      topK,
+      topK: Math.min(10, topK * 2),
       minScore,
     });
+
+    // Hybrid reranking: combine Atlas/cosine vector similarity with lexical heading/content overlap
+    const RERANK_STOPWORDS = new Set([
+      'the', 'and', 'for', 'are', 'was', 'were', 'with', 'from', 'that', 'this',
+      'what', 'when', 'where', 'which', 'how', 'can', 'does', 'will', 'have',
+      'has', 'not', 'but', 'all', 'any', 'you', 'your', 'our', 'about', 'into',
+    ]);
+    const terms = query
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !RERANK_STOPWORDS.has(w));
+
+    if (terms.length === 0 || candidates.length === 0) {
+      return candidates.slice(0, topK);
+    }
+
+    return candidates
+      .map((hit) => {
+        const headingText = `${hit.sourceTitle} ${hit.sectionHeading}`.toLowerCase();
+        const bodyText = hit.text.toLowerCase();
+        const headingMatches = terms.filter((t) => headingText.includes(t)).length;
+        const bodyMatches = terms.filter((t) => bodyText.includes(t)).length;
+        const uniqueMatches = terms.filter(
+          (t) => headingText.includes(t) || bodyText.includes(t)
+        ).length;
+        const lexicalBoost =
+          (headingMatches * 0.65 + bodyMatches * 0.35) / terms.length;
+        let rerankedScore = Math.min(1, hit.score + lexicalBoost * 0.08);
+        // Penalize marginal single-word collisions on multi-term off-topic queries
+        if (terms.length >= 4 && uniqueMatches <= 1 && hit.score < 0.72) {
+          rerankedScore = hit.score * 0.84;
+        }
+        return { ...hit, score: rerankedScore };
+      })
+      .filter((hit) => hit.score >= minScore)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topK);
   }
 
   async keywordFallbackKnowledge(query: string, role: UserRole, limit = 3) {

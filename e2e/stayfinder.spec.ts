@@ -1,13 +1,45 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('StayFinder End-to-End Browser Verification (1440px & 375px)', () => {
-  test('Desktop 1440px: homepage discovery, /stays filtering, dynamic SEO PDP, proxy guard, auth persistence, booking, listing create/edit, AI Lab & admin moderation', async ({
+  test('Desktop 1440px: homepage discovery, zero 404/401 console errors, floating AI Concierge, /stays filtering, dynamic SEO PDP, proxy guard, auth persistence, booking, listing create/edit, AI Lab & admin moderation', async ({
     page,
   }) => {
-    // 1. Homepage renders live seeded Pakistan stays in PKR
+    const loggedOutAuthErrors: string[] = [];
+    const notFoundErrors: string[] = [];
+    page.on('response', (res) => {
+      const url = res.url();
+      if (res.status() === 404) {
+        notFoundErrors.push(url);
+      }
+      if (
+        res.status() === 401 &&
+        (url.includes('/api/v1/auth/me') || url.includes('/api/v1/auth/refresh'))
+      ) {
+        loggedOutAuthErrors.push(`${res.status()} ${url}`);
+      }
+    });
+
+    // 1. Homepage renders live seeded Pakistan stays in PKR with ZERO 404/401 errors
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Lahore to Hunza/i })).toBeVisible();
     await expect(page.getByText(/Browse all 50 stays/i)).toBeVisible();
+
+    // Verify /favicon.ico returns 200 (no browser 404)
+    const favStatus = await page.evaluate(async () => (await fetch('/favicon.ico')).status);
+    expect(favStatus).toBe(200);
+
+    // Verify floating StayFinder AI Concierge opens, shows 4 categories, and processes a suggested question
+    await page.getByTestId('concierge-launcher').click();
+    await expect(page.getByTestId('concierge-panel')).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Discover stays' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Booking help' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Property information' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Account and hosting' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Find affordable stays in Lahore.' }).click();
+    await expect(page.getByTestId('concierge-panel').getByText(/Lahore/i).first()).toBeVisible();
+    await expect(page.getByTestId('concierge-panel').locator('a[href^="/stays/"]').first()).toBeVisible();
+    await page.getByRole('button', { name: /Close StayFinder AI Concierge/i }).click();
 
     // 2. Search & Filters on /stays
     await page.goto('/stays?city=Lahore');
@@ -19,6 +51,10 @@ test.describe('StayFinder End-to-End Browser Verification (1440px & 375px)', () 
     await expect(page).toHaveURL(/\/stays\//);
     await expect(page.getByRole('heading', { name: /About this stay/i })).toBeVisible();
     await expect(page).toHaveTitle(/Lahore.*StayFinder/);
+
+    // Logged-out browsing across /, /stays, /stays/[slug] must trigger ZERO 404s and ZERO auth/me or auth/refresh 401s
+    expect(notFoundErrors).toEqual([]);
+    expect(loggedOutAuthErrors).toEqual([]);
 
     // 4. Verify Next.js proxy.ts redirects unauthenticated /dashboard -> /login?next=/dashboard
     await page.goto('/dashboard');
@@ -120,10 +156,13 @@ test.describe('StayFinder End-to-End Browser Verification (1440px & 375px)', () 
     await expect(page.getByRole('button', { name: /Show List/i })).toBeVisible();
     await page.getByRole('button', { name: /Show List/i }).click();
 
-    // Open PDP and verify mobile sticky bottom booking bar is visible
+    // Open PDP and verify mobile sticky bottom booking bar + floating Concierge launcher
     await page.locator('article a').first().click();
     await expect(page).toHaveURL(/\/stays\//);
     await expect(page.getByRole('link', { name: /Request Booking/i })).toBeVisible();
+    await page.getByTestId('concierge-launcher').click();
+    await expect(page.getByTestId('concierge-panel')).toBeVisible();
+    await page.getByRole('button', { name: /Close StayFinder AI Concierge/i }).click();
 
     await context.close();
   });

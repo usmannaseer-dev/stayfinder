@@ -19,8 +19,9 @@ export function proxy(request: NextRequest) {
 
   const hasAccess = request.cookies.has('sf_access');
   const hasRefresh = request.cookies.has('sf_refresh');
+  const hasSessionHint = request.cookies.has('sf_session');
 
-  if (!hasAccess && !hasRefresh) {
+  if (!hasAccess && !hasRefresh && !hasSessionHint) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('next', pathname);
     return NextResponse.redirect(loginUrl);

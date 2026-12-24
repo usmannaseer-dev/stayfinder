@@ -258,9 +258,23 @@ export const adminUserQuerySchema = z.object({
 
 export const aiChatRequestSchema = z
   .object({
-    agent: z.enum(['search_concierge', 'help_assistant']),
+    agent: z.enum(['concierge', 'search_concierge', 'help_assistant']),
     message: z.string().trim().min(2, 'Enter a question or search query').max(500),
     sessionId: objectIdSchema.optional(),
+    listingContext: z
+      .object({
+        listingId: objectIdSchema.optional(),
+        slug: z.string().trim().min(2).max(160).optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+export const aiCreateSessionSchema = z
+  .object({
+    agent: z.enum(['concierge', 'search_concierge', 'help_assistant']).default('concierge'),
+    title: z.string().trim().min(1).max(100).optional(),
   })
   .strict();
 

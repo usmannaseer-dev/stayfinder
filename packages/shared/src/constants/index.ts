@@ -63,6 +63,8 @@ export const AMENITIES_ALLOWLIST = [
   'security_gate',
   'hot_water',
   'bbq',
+  'swimming_pool',
+  'pet_friendly',
 ] as const;
 export type Amenity = (typeof AMENITIES_ALLOWLIST)[number];
 
@@ -83,6 +85,8 @@ export const AMENITY_LABELS: Record<Amenity, string> = {
   security_gate: 'Gated Security',
   hot_water: '24/7 Hot Water',
   bbq: 'Outdoor BBQ Area',
+  swimming_pool: 'Swimming Pool',
+  pet_friendly: 'Pet Friendly',
 };
 
 export const LISTING_SORT_OPTIONS = [
@@ -94,12 +98,71 @@ export const LISTING_SORT_OPTIONS = [
 export type ListingSortOption = (typeof LISTING_SORT_OPTIONS)[number];
 
 export const AI_AGENTS = [
+  'concierge',
   'search_concierge',
   'help_assistant',
   'listing_writer',
   'moderation_assistant',
 ] as const;
 export type AiAgentType = (typeof AI_AGENTS)[number];
+
+export interface SuggestedQuestionCategory {
+  id: 'discover_stays' | 'booking_help' | 'property_info' | 'account_hosting';
+  label: string;
+  questions: readonly string[];
+}
+
+export const CONCIERGE_SUGGESTED_QUESTIONS: readonly SuggestedQuestionCategory[] = [
+  {
+    id: 'discover_stays',
+    label: 'Discover stays',
+    questions: [
+      'Find affordable stays in Lahore.',
+      'Show me family-friendly properties.',
+      'Find properties with swimming pools.',
+      'Show me mountain-view stays in northern Pakistan.',
+      'Find properties with free Wi-Fi.',
+      'Show me luxury stays in Islamabad.',
+      'Find properties suitable for couples.',
+      'Which stays are available for this weekend?',
+    ],
+  },
+  {
+    id: 'booking_help',
+    label: 'Booking help',
+    questions: [
+      'How do I book a property?',
+      'How can I cancel my booking?',
+      'Can I modify my reservation?',
+      'How can I check my booking status?',
+      'When will my booking be confirmed?',
+      'What happens if a host declines my request?',
+    ],
+  },
+  {
+    id: 'property_info',
+    label: 'Property information',
+    questions: [
+      'What amenities are available at this property?',
+      'Does this property allow pets?',
+      'What time is check-in and check-out?',
+      'Are cleaning fees included?',
+      'Is parking available?',
+      'What is the cancellation policy?',
+    ],
+  },
+  {
+    id: 'account_hosting',
+    label: 'Account and hosting',
+    questions: [
+      'How do I create an account?',
+      'How do I save a property to favorites?',
+      'How can I become a host?',
+      'How do I create a property listing?',
+      'How can I contact support?',
+    ],
+  },
+] as const;
 
 export interface CityInfo {
   name: string;

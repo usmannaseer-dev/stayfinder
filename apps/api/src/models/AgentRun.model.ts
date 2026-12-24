@@ -13,7 +13,7 @@ export type AgentRunOutcome =
 export interface IAgentRun {
   _id: Types.ObjectId;
   requestId: string;
-  user: Types.ObjectId;
+  user?: Types.ObjectId | null;
   agent: AiAgentType;
   provider: string;
   model: string;
@@ -37,7 +37,7 @@ export interface IAgentRun {
 const agentRunSchema = new Schema<IAgentRun>(
   {
     requestId: { type: String, required: true },
-    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    user: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     agent: { type: String, enum: AI_AGENTS, required: true },
     provider: { type: String, required: true },
     model: { type: String, required: true },

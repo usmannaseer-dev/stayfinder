@@ -11,6 +11,12 @@ import { getEnv } from '../config/env.js';
 
 export const ACCESS_COOKIE_NAME = 'sf_access';
 export const REFRESH_COOKIE_NAME = 'sf_refresh';
+/**
+ * Non-sensitive boolean presence hint (`1`) scoped to `path: '/'` with the 7-day refresh TTL.
+ * Contains zero tokens, secrets, or PII; allows Next.js proxy and client auth bootstrap to
+ * avoid unauthenticated `/auth/me` and `/auth/refresh` 401 calls for logged-out visitors.
+ */
+export const SESSION_HINT_COOKIE_NAME = 'sf_session';
 
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
 export const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
@@ -95,6 +101,12 @@ export function setAuthCookies(
     path: '/api/v1/auth',
     maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
   });
+  res.cookie(SESSION_HINT_COOKIE_NAME, '1', {
+    ...baseCookieOptions(),
+    httpOnly: false,
+    path: '/',
+    maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
+  });
 }
 
 export function clearAuthCookies(res: Response): void {
@@ -106,5 +118,10 @@ export function clearAuthCookies(res: Response): void {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     ...baseCookieOptions(),
     path: '/api/v1/auth',
+  });
+  res.clearCookie(SESSION_HINT_COOKIE_NAME, {
+    ...baseCookieOptions(),
+    httpOnly: false,
+    path: '/',
   });
 }

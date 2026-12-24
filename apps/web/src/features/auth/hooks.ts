@@ -1,19 +1,41 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiResponse, ListingCardDto, PublicUserDto } from '@stayfinder/shared';
 import { useToast } from '@/components/providers';
 import { queryKeys } from '@/lib/query-keys';
-import { apiFetch } from '@/services/api-client';
+import {
+  apiFetch,
+  clearClientSessionHint,
+  hasSessionHintCookie,
+  onSessionExpired,
+} from '@/services/api-client';
 
 export function useCurrentUser() {
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    return onSessionExpired(() => {
+      qc.setQueryData(queryKeys.authMe, null);
+      qc.removeQueries({ queryKey: queryKeys.favorites });
+      qc.removeQueries({ queryKey: ['bookings'] });
+    });
+  }, [qc]);
+
   return useQuery({
     queryKey: queryKeys.authMe,
     queryFn: async () => {
+      // Logged-out visitors without an active session hint are treated immediately as anonymous
+      // without triggering unnecessary 401 network calls to /api/v1/auth/me or /auth/refresh.
+      if (!hasSessionHintCookie()) {
+        return null;
+      }
       try {
         const res = await apiFetch<ApiResponse<{ user: PublicUserDto }>>('/api/v1/auth/me');
         return res.data.user;
       } catch {
+        clearClientSessionHint();
         return null;
       }
     },
@@ -54,11 +76,17 @@ export function useAuthMutations() {
   });
 
   const logout = useMutation({
-    mutationFn: () => apiFetch<void>('/api/v1/auth/logout', { method: 'POST' }),
+    mutationFn: () =>
+      apiFetch<void>('/api/v1/auth/logout', {
+        method: 'POST',
+        skipAuthRefresh: true,
+      }),
     onSuccess: () => {
+      clearClientSessionHint();
       qc.setQueryData(queryKeys.authMe, null);
       qc.removeQueries({ queryKey: queryKeys.favorites });
       qc.removeQueries({ queryKey: ['bookings'] });
+      qc.removeQueries({ queryKey: ['ai', 'concierge-sessions'] });
       toast({ title: 'Signed out', variant: 'info' });
     },
   });
