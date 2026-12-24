@@ -59,12 +59,13 @@ A full-stack property and stay discovery marketplace for Pakistan (priced in `PK
 - **Unified User Dashboard (`/dashboard/*`):** Guest trips, incoming Host requests (Confirm/Decline/Complete), Host listing Create & Edit (with interactive `LocationPickerMap`, server-side cached Nominatim geocoding, and AI Listing Writer), Favorites, and Profile/Security.
 - **Admin Dashboard (`/admin/*`):** Platform KPIs & Atlas M0 storage snapshot, Listing Moderation Queue (Approve/Reject + advisory AI Risk Scan), User Block/Unblock (immediate session revocation), Bookings oversight, and immutable `AuditLog`.
 
-### AI Platform & Portfolio AI Lab (`/ai-lab`)
-Four bounded **LangGraph.js** workflows with mandatory pre-egress PII redaction, MongoDB atomic daily free-tier quotas, and graceful deterministic fallbacks when quotas are exhausted:
-1. **Search Concierge:** Natural-language PKR stay search over verified approved MongoDB records.
-2. **RAG Help Assistant:** Role-filtered retrieval over 7 approved Markdown policies (`knowledge_vector`) with verifiable chunk citations and "I don't know" refusal.
-3. **Listing Writer:** Fact-checked host drafts with deterministic `fact_audit` preventing invented amenities or unverified badges.
-4. **Moderation Assistant (Admin-Only):** Advisory risk & vector similarity scan (`listing_vector`) that never auto-mutates listing status.
+### AI Platform, Floating Concierge & Portfolio AI Lab (`/ai-lab`)
+Bounded **LangGraph.js** workflows with mandatory pre-egress PII redaction, MongoDB atomic daily free-tier quotas, and graceful deterministic fallbacks when quotas are exhausted:
+1. **StayFinder AI Concierge (Global Floating Chatbot):** Accessible across all pages with 25 categorized suggested questions, natural-language stay search, context-aware property Q&A, authenticated personal booking/favorite lookup, and hybrid-reranked RAG over 8 StayFinder policy docs (`knowledge_vector`).
+2. **Search Concierge (`/ai-lab`):** Natural-language PKR stay search over verified approved MongoDB records.
+3. **RAG Help Assistant (`/ai-lab`):** Role-filtered retrieval over approved Markdown policies with verifiable chunk citations and "I don't know" refusal.
+4. **Listing Writer:** Fact-checked host drafts with deterministic `fact_audit` preventing invented amenities or unverified badges.
+5. **Moderation Assistant (Admin-Only):** Advisory risk & vector similarity scan (`listing_vector`) that never auto-mutates listing status.
 
 ---
 
@@ -89,22 +90,48 @@ Four bounded **LangGraph.js** workflows with mandatory pre-egress PII redaction,
 - `pnpm` `10.x` (`npm install -g pnpm@10.30.3`)
 - Dedicated **MongoDB Atlas M0 Free** cluster (for persistent local dev) and optional free **Google AI Studio** `GEMINI_API_KEY`
 
-### 1. Install & Configure
+### 1. Clone & Install
 ```bash
 git clone https://github.com/usmannaseer-dev/stayfinder.git
 cd stayfinder
 pnpm install
+```
+
+### 2. Add Your Own Free-Tier Keys & Environment File (Required)
+
+> **Important Security & Free-Tier Notice:**  
+> This repository intentionally contains **no `.env` file, no API keys, no database credentials, and no passwords**. Free-tier services (Google Gemini API, MongoDB Atlas M0) enforce strict per-account quota limits, so **every developer must create and configure their own free-tier keys**. Paid plans or credit cards are **not** required.
+
+**Exact file path to create (repository root, gitignored):**
+- Template file (committed, placeholders only): `./.env.example`
+- Your private local config file (never committed): `./.env` (i.e. `<project-root>/.env`)
+
+Create your local `.env` from the template:
+```bash
 cp .env.example .env
 ```
-Edit `.env` (never commit `.env`) with your dedicated StayFinder `MONGODB_URI`, freshly generated `JWT_ACCESS_SECRET` & distinct `JWT_REFRESH_SECRET` (≥32 chars), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional free-tier `GEMINI_API_KEY`.
 
-### 2. Seed & Run Locally
+Then open `./.env` and fill in your own free-tier values:
+
+| Variable in `./.env` | Where to Get It (\$0 Free Tier) | Notes |
+|---|---|---|
+| `MONGODB_URI` | Create a free **M0 cluster** at https://cloud.mongodb.com → **Connect → Drivers** | Create a DB user with `readWrite` on database `stayfinder`. |
+| `GEMINI_API_KEY` | Create a free key at https://aistudio.google.com/apikey (no billing account needed) | Also set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`, and `EMBEDDING_PROVIDER=gemini` in `./.env`. Leave blank and keep `LLM_PROVIDER=mock` / `EMBEDDING_PROVIDER=mock` to run offline without any external AI key. |
+| `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET` | Generate two **different** 64-char random hex strings locally: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` | Must be distinct and ≥ 32 characters. |
+| `RATE_LIMIT_IP_SALT` | Generate a random string locally with the same command | Used to hash IPs for serverless rate limiting. |
+| `ADMIN_EMAIL` & `ADMIN_PASSWORD` | Choose your own local admin email and strong password (8–72 chars) | Used once by `pnpm seed` to bootstrap your admin user. |
+
+**Where to add keys for Vercel deployment (never in Git):**
+- Go to **Vercel Dashboard → `stayfinder-api` → Settings → Environment Variables** and add your secrets (`MONGODB_URI`, `GEMINI_API_KEY`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `RATE_LIMIT_IP_SALT`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`) marked as **Sensitive**.
+- Do **not** add any secrets to `stayfinder-web` or prefix any secret with `NEXT_PUBLIC_`.
+
+### 3. Seed & Run Locally
 ```bash
-pnpm seed      # Bootstraps admin, seeds 50 Pakistan demo stays, ingests RAG corpus
+pnpm seed      # Bootstraps your admin user, seeds 50 Pakistan demo stays, ingests RAG corpus
 pnpm dev       # Starts API (http://localhost:4000) + Web (http://localhost:3000)
 ```
 
-### 3. Verify Quality, Tests & Live Gemini Integration
+### 4. Verify Quality, Tests & Live Gemini Integration
 ```bash
 pnpm typecheck     # Strict TypeScript checks across shared, api, web
 pnpm lint          # ESLint across all packages
