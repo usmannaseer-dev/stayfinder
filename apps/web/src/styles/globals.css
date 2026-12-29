@@ -70,6 +70,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Hide native horizontal scrollbars on pill bars while preserving smooth touch/button scroll */
+.sf-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sf-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Make native date inputs click cleanly across their full surface without duplicate browser icons */
 .sf-date-input::-webkit-calendar-picker-indicator {
   position: absolute;

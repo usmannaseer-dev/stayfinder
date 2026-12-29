@@ -146,7 +146,7 @@ function StaysWorkspaceInner() {
         />
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-col gap-3 border-b border-border/70 pb-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0 flex-1">
           <CategoryBar
             selected={type}
@@ -154,12 +154,12 @@ function StaysWorkspaceInner() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5 md:pl-2">
           <select
             aria-label="Sort stays"
             value={sort}
             onChange={(e) => updateParams({ sort: e.target.value })}
-            className="h-10 rounded-xl border border-border-strong bg-surface px-3 text-sm text-ink-primary focus:border-brand-primary focus:outline-none"
+            className="h-10 cursor-pointer rounded-full border border-border-strong bg-surface px-4 text-sm font-medium text-ink-primary shadow-xs transition-colors hover:border-brand-primary/60 focus:border-brand-primary focus:outline-none"
           >
             {LISTING_SORT_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -171,6 +171,7 @@ function StaysWorkspaceInner() {
           <Button
             type="button"
             variant="secondary"
+            className="h-10 rounded-full px-4 shadow-xs"
             onClick={() => {
               setDraftMin(minPrice);
               setDraftMax(maxPrice);
