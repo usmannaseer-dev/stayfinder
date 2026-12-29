@@ -12,9 +12,12 @@ A full-stack property and stay discovery marketplace for Pakistan (priced in `PK
 
 ## Live Application Links
 
-### Public Marketplace & AI Showcase
+### Public Marketplace, Company & AI Showcase
 - **Home:** https://stayfinder-web-sepia.vercel.app
 - **Browse Stays & Interactive Vector Map:** https://stayfinder-web-sepia.vercel.app/stays
+- **About Us:** https://stayfinder-web-sepia.vercel.app/about
+- **FAQ:** https://stayfinder-web-sepia.vercel.app/faq
+- **Contact Us:** https://stayfinder-web-sepia.vercel.app/contact
 - **Live Gemini AI Lab:** https://stayfinder-web-sepia.vercel.app/ai-lab
 - **RAG Help Center:** https://stayfinder-web-sepia.vercel.app/help
 

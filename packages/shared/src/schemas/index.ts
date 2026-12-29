@@ -307,3 +307,27 @@ export const aiFeedbackRequestSchema = z
     comment: z.string().trim().max(300).optional().default(''),
   })
   .strict();
+
+// --- Contact Form Schema ---
+
+export const CONTACT_CATEGORIES = [
+  'general',
+  'booking_help',
+  'hosting',
+  'safety_report',
+  'feedback',
+] as const;
+
+export const contactMessageSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Please enter your name').max(80),
+    email: z.string().trim().toLowerCase().email('Enter a valid email address').max(160),
+    category: z.enum(CONTACT_CATEGORIES).default('general'),
+    subject: z.string().trim().min(4, 'Subject must be at least 4 characters').max(140),
+    message: z
+      .string()
+      .trim()
+      .min(15, 'Please write at least 15 characters so we can help')
+      .max(2000),
+  })
+  .strict();

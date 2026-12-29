@@ -135,7 +135,7 @@ Authenticated users can save approved stays to their personal Favorites list by 
 StayFinder lets visitors filter approved stays by city, property type, PKR price range, guests, bedrooms, amenities, dates, and map bounds. On desktop screens, the Stays page displays a split card list and MapLibre vector map powered by OpenFreeMap.
 
 ## Contacting StayFinder Support
-Because StayFinder is a non-commercial portfolio marketplace, there is no live phone hotline or paid ticketing desk. For platform help, visit the Help Center (/help) or ask the StayFinder AI Concierge directly for booking policies, hosting steps, and account guidance. For stay-specific questions (such as arrival times or special requests), include a note for the property host when submitting your booking request.
+For support inquiries, booking questions, hosting help, or safety reports, submit a message anytime on the Contact Us page (/contact) to receive an instant confirmation reference code. You can also browse common answers on the FAQ page (/faq), read about our platform on About Us (/about), review policies in the Help Center (/help), or ask the StayFinder AI Concierge directly. For stay-specific questions (such as arrival times or special requests), include a note for the property host when submitting your booking request.
 
 ## AI Assistants and Free-Tier Quotas
 StayFinder provides grounded AI assistants—StayFinder AI Concierge, Search Concierge, RAG Help Assistant, and Listing Writer—powered by free-tier Gemini models with daily request quotas so the platform remains 100% free to operate. If daily AI quota is exhausted, deterministic database search and Help Center policies remain fully available.`,

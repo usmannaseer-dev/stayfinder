@@ -12,6 +12,7 @@ import { adminRouter } from './admin.routes.js';
 import { aiRouter } from './ai.routes.js';
 import { authRouter } from './auth.routes.js';
 import { bookingRouter } from './booking.routes.js';
+import { contactRouter } from './contact.routes.js';
 import { healthRouter } from './health.routes.js';
 import { listingRouter } from './listing.routes.js';
 import { favoriteRouter, reviewRouter } from './social.routes.js';
@@ -26,6 +27,7 @@ apiV1Router.use('/reviews', reviewRouter);
 apiV1Router.use('/favorites', favoriteRouter);
 apiV1Router.use('/admin', adminRouter);
 apiV1Router.use('/ai', aiRouter);
+apiV1Router.use('/contact', contactRouter);
 
 apiV1Router.post(
   '/geocode',

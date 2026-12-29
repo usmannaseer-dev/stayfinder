@@ -545,4 +545,42 @@ describe('StayFinder API Integration, Security & Concurrency Suite', () => {
     expect(diagAdmin.body.data.knowledgeChunkCount).toBeGreaterThan(0);
     expect(JSON.stringify(diagAdmin.body)).not.toContain('GEMINI_API_KEY');
   });
+
+  it('persists public Contact Us submissions in MongoDB and restricts listing them to admins', async () => {
+    const badContact = await request(app).post('/api/v1/contact').send({
+      name: 'A',
+      email: 'not-an-email',
+      subject: 'Hi',
+      message: 'short',
+    });
+    expect(badContact.status).toBe(400);
+
+    const okContact = await request(app).post('/api/v1/contact').send({
+      name: 'Hina Traveler',
+      email: 'hina@example.com',
+      category: 'booking_help',
+      subject: 'Question about Skardu stays',
+      message: 'Hello, I would like to confirm how check-in notes work for northern valley properties.',
+    });
+    expect(okContact.status).toBe(201);
+    expect(okContact.body.data.referenceCode).toMatch(/^SF-[A-F0-9]{6}$/);
+    expect(okContact.body.data.status).toBe('received');
+
+    // Non-admin cannot list contact inquiries
+    const anonList = await request(app).get('/api/v1/contact');
+    expect(anonList.status).toBe(401);
+
+    const adminAgent = request.agent(app);
+    await adminAgent.post('/api/v1/auth/login').send({
+      email: 'admin@stayfinder.local',
+      password: 'AdminPassword123!',
+    });
+    const adminList = await adminAgent.get('/api/v1/contact');
+    expect(adminList.status).toBe(200);
+    expect(
+      adminList.body.data.some(
+        (m: { referenceCode: string }) => m.referenceCode === okContact.body.data.referenceCode
+      )
+    ).toBe(true);
+  });
 });

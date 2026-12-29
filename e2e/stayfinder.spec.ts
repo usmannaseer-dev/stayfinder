@@ -21,8 +21,29 @@ test.describe('StayFinder End-to-End Browser Verification (1440px & 375px)', () 
 
     // 1. Homepage renders live seeded Pakistan stays in PKR with ZERO 404/401 errors
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Lahore to Hunza/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /anywhere across Pakistan/i })).toBeVisible();
     await expect(page.getByText(/Browse all 50 stays/i)).toBeVisible();
+
+    // Verify new public pages: About Us, FAQ, and Contact Us (with real MongoDB submission)
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { name: /anywhere across Pakistan/i })).toBeVisible();
+
+    await page.goto('/faq');
+    await expect(page.getByRole('heading', { name: /Clear answers for/i })).toBeVisible();
+    await page.getByLabel('Search FAQ').fill('cancel');
+    await expect(page.getByText(/How can I cancel my booking/i)).toBeVisible();
+
+    await page.goto('/contact');
+    await expect(page.getByRole('heading', { name: /How can we/i })).toBeVisible();
+    await page.getByLabel(/Full name/i).fill('E2E Visitor');
+    await page.getByLabel(/Email address/i).fill('e2e.contact@example.com');
+    await page.getByLabel(/Subject/i).fill('Question about Pakistan stays');
+    await page.getByLabel(/^Message$/i).fill('Testing the live MongoDB Contact Us submission flow from E2E.');
+    await page.getByRole('button', { name: /Send Message/i }).click();
+    await expect(page.getByText(/Your message has been received/i)).toBeVisible();
+    await expect(page.getByText(/^SF-[A-F0-9]{6}$/)).toBeVisible();
+
+    await page.goto('/');
 
     // Verify /favicon.ico returns 200 (no browser 404)
     const favStatus = await page.evaluate(async () => (await fetch('/favicon.ico')).status);
@@ -140,7 +161,7 @@ test.describe('StayFinder End-to-End Browser Verification (1440px & 375px)', () 
     const page = await context.newPage();
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Lahore to Hunza/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /anywhere across Pakistan/i })).toBeVisible();
     const homeOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 2
     );

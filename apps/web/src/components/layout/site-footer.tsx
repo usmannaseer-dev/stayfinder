@@ -44,12 +44,27 @@ export function SiteFooter() {
 
           <div>
             <h3 className="text-xs font-semibold tracking-wider text-ink-primary uppercase">
-              Platform
+              Platform &amp; Company
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/stays" className="hover:text-brand-primary">
                   Explore All Stays
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-brand-primary">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="hover:text-brand-primary">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-brand-primary">
+                  Contact Us
                 </Link>
               </li>
               <li>

@@ -27,7 +27,9 @@ export function SiteHeader() {
   const navItems = [
     { href: '/stays', label: 'Explore Stays' },
     { href: '/ai-lab', label: 'AI Lab', icon: Sparkles },
-    { href: '/help', label: 'Help Center' },
+    { href: '/about', label: 'About' },
+    { href: '/faq', label: 'FAQ' },
+    { href: '/contact', label: 'Contact' },
   ];
 
   async function handleLogout() {

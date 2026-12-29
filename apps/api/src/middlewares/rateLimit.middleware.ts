@@ -122,3 +122,11 @@ export const aiBurstLimiter = createRateLimiter({
   scope: 'user',
   failClosed: true,
 });
+
+export const contactLimiter = createRateLimiter({
+  tier: 'contact_submit',
+  maxRequests: process.env.NODE_ENV === 'test' ? 100 : 5,
+  windowSeconds: 15 * 60,
+  scope: 'ip',
+  failClosed: true,
+});
