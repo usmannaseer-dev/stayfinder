@@ -102,7 +102,7 @@ export function SearchPill({
       aria-label="Search stays across Pakistan"
       className="relative mx-auto w-full max-w-5xl rounded-3xl border border-border-strong/70 bg-surface p-2.5 shadow-[0_14px_40px_-10px_rgba(15,110,110,0.14),0_2px_8px_rgba(28,25,23,0.05)] transition-shadow focus-within:border-brand-primary/50 focus-within:shadow-[0_18px_48px_-12px_rgba(15,110,110,0.22)] lg:rounded-full lg:p-2"
     >
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_0.95fr_auto] lg:items-center lg:gap-0 lg:divide-x lg:divide-border/80">
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.95fr_0.95fr_1.15fr_auto] lg:items-center lg:gap-0 lg:divide-x lg:divide-border/80">
         {/* 1. WHERE */}
         <div className="relative">
           <div className="flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors hover:bg-muted/60 focus-within:bg-muted/60 lg:rounded-full lg:py-2">
@@ -276,7 +276,7 @@ export function SearchPill({
                 <span className="block text-[10.5px] font-bold tracking-wider text-ink-muted uppercase">
                   Guests
                 </span>
-                <span className="block text-sm font-medium text-ink-primary tabular-nums">
+                <span className="block whitespace-nowrap text-sm font-medium text-ink-primary tabular-nums">
                   {guests} {guests === 1 ? 'guest' : 'guests'}
                 </span>
               </div>
